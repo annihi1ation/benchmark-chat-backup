@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://annihi1ation.github.io/benchmark-chat-backup/schema.json",
+  "title": "Verbatim Chat Session Archive",
+  "description": "A loss-minimizing container for displaying exported chat sessions without rewriting message text.",
+  "type": "object",
+  "required": ["schema_version", "archive", "sessions"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "archive": {
+      "$ref": "#/$defs/archive_metadata"
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/session"
+      }
+    }
+  },
+  "$defs": {
+    "archive_metadata": {
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Origin of the export, for example ChatGPT data export."
+        },
+        "exported_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "project": {
+          "type": ["string", "null"]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "raw": {
+          "description": "Unmodified archive-level object from the source export."
+        }
+      },
+      "additionalProperties": true
+    },
+    "session": {
+      "type": "object",
+      "required": ["session_id", "messages"],
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "created_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "project": {
+          "type": ["string", "null"]
+        },
+        "source": {
+          "type": ["string", "null"],
+          "description": "Stable source identifier or original conversation reference."
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attachment"
+          }
+        },
+        "raw": {
+          "description": "Unmodified session object from the source export."
+        }
+      },
+      "additionalProperties": true
+    },
+    "message": {
+      "type": "object",
+      "required": ["message_id", "role", "content", "raw"],
+      "properties": {
+        "message_id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["system", "developer", "user", "assistant", "tool", "unknown"]
+        },
+        "author": {
+          "type": ["string", "null"]
+        },
+        "created_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/content_block"
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attachment"
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "raw": {
+          "description": "Required unmodified source message object. Rendering must never replace this value."
+        }
+      },
+      "additionalProperties": true
+    },
+    "content_block": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["text", "image", "audio", "file", "tool_call", "tool_result", "thinking", "unknown"]
+        },
+        "text": {
+          "type": ["string", "null"]
+        },
+        "mime_type": {
+          "type": ["string", "null"]
+        },
+        "uri": {
+          "type": ["string", "null"]
+        },
+        "data_ref": {
+          "type": ["string", "null"],
+          "description": "Reference to a separately stored binary object."
+        },
+        "raw": {
+          "description": "Unmodified source content block."
+        }
+      },
+      "additionalProperties": true
+    },
+    "attachment": {
+      "type": "object",
+      "required": ["attachment_id", "filename"],
+      "properties": {
+        "attachment_id": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "mime_type": {
+          "type": ["string", "null"]
+        },
+        "size_bytes": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "sha256": {
+          "type": ["string", "null"]
+        },
+        "uri": {
+          "type": ["string", "null"]
+        },
+        "raw": {
+          "description": "Unmodified source attachment object."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
