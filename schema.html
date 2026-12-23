@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat session schema</title>
+<style>body{max-width:900px;margin:0 auto;padding:48px 24px;font:16px/1.6 system-ui,sans-serif;color:#172033}h1,h2{line-height:1.2}code,pre{background:#f3f6fa;border-radius:6px}code{padding:.12em .3em}pre{padding:16px;overflow:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d6dce5;padding:8px;text-align:left;vertical-align:top}th{background:#f3f6fa}a{color:#075985}</style>
+</head>
+<body>
+<p><a href="index.html">Back to archive</a></p>
+<h1>Verbatim chat session schema</h1>
+<p>Version <code>0.1.0</code>. The schema is designed for exact display of exported sessions. It does not require summarization or normalization of message text.</p>
+<h2>Top-level object</h2>
+<table><tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+<tr><td><code>schema_version</code></td><td>yes</td><td>Schema version, currently <code>0.1.0</code>.</td></tr>
+<tr><td><code>archive</code></td><td>yes</td><td>Export provenance and archive-level metadata.</td></tr>
+<tr><td><code>sessions</code></td><td>yes</td><td>Ordered list of chat sessions.</td></tr></table>
+<h2>Session</h2>
+<table><tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+<tr><td><code>session_id</code></td><td>yes</td><td>Stable identifier for the original session.</td></tr>
+<tr><td><code>title</code></td><td>no</td><td>Original title when available.</td></tr>
+<tr><td><code>created_at</code>, <code>updated_at</code></td><td>no</td><td>Original timestamps when available.</td></tr>
+<tr><td><code>messages</code></td><td>yes</td><td>Messages in original order.</td></tr>
+<tr><td><code>raw</code></td><td>no</td><td>Unmodified source session object.</td></tr></table>
+<h2>Message</h2>
+<table><tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+<tr><td><code>message_id</code></td><td>yes</td><td>Stable message identifier.</td></tr>
+<tr><td><code>role</code></td><td>yes</td><td><code>system</code>, <code>developer</code>, <code>user</code>, <code>assistant</code>, <code>tool</code>, or <code>unknown</code>.</td></tr>
+<tr><td><code>content</code></td><td>yes</td><td>Ordered content blocks. Text and non-text blocks remain separate.</td></tr>
+<tr><td><code>raw</code></td><td>yes</td><td>Unmodified source message object. The renderer must never replace it.</td></tr></table>
+<h2>Content blocks</h2>
+<p>Each block has a <code>type</code>. Supported values are <code>text</code>, <code>image</code>, <code>audio</code>, <code>file</code>, <code>tool_call</code>, <code>tool_result</code>, <code>thinking</code>, and <code>unknown</code>. A block may carry text, MIME type, URI, binary reference, and its own <code>raw</code> source object.</p>
+<h2>Invariants</h2>
+<ul><li>Message array order is preserved.</li><li>Original source objects are retained under <code>raw</code>.</li><li>Display formatting is derived and never written back over source content.</li><li>Missing source metadata remains <code>null</code> instead of being invented.</li><li>Attachments are referenced separately and retain filename, MIME type, size, hash, URI, and raw source metadata when available.</li></ul>
+<p>Machine-readable version <a href="schema.json">schema.json</a>.</p>
+</body>
+</html>
